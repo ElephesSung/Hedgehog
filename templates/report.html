@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }}</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 2rem; line-height: 1.4; }
+    .muted { color: #666; }
+    .card { border: 1px solid #ddd; border-radius: 14px; padding: 1rem 1.2rem; margin: 1rem 0; }
+    .grid { display: grid; grid-template-columns: 1fr; gap: .8rem; }
+    @media (min-width: 980px) { .grid { grid-template-columns: 1.2fr .8fr; } }
+    h1 { margin: 0 0 .4rem 0; }
+    h2 { margin: 0 0 .6rem 0; font-size: 1.2rem; }
+    ul { margin: .3rem 0 .8rem 1.2rem; }
+    .kvs { font-size: .95rem; }
+    .kvs dt { font-weight: 600; }
+    .kvs dd { margin: 0 0 .45rem 0; }
+    .tags { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .tag { background: #f2f2f2; border-radius: 999px; padding: .15rem .55rem; font-size: .85rem; }
+    .topbar { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+    .score { font-variant-numeric: tabular-nums; }
+    a { color: inherit; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div>
+      <h1>{{ title }}</h1>
+      <div class="muted">Generated: {{ generated_at }} · Language: {{ lang }}</div>
+    </div>
+    <div class="muted">BADGER 🦡 (local, free)</div>
+  </div>
+
+  <div class="card">
+    <h2>Input research interest</h2>
+    <div class="muted" style="white-space: pre-wrap">{{ interest }}</div>
+    {% if query_terms %}
+    <div style="margin-top:.8rem">
+      <div class="muted">Derived query terms (LLM):</div>
+      <div class="tags">
+        {% for t in query_terms %}
+          <span class="tag">{{ t }}</span>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <h2>Top matches ({{ results|length }})</h2>
+
+  {% for r in results %}
+  <div class="card">
+    <div class="grid">
+      <div>
+        <h2>{{ loop.index }}. {{ r.title }}</h2>
+        <div class="muted">
+          <span class="score">Match score: {{ "%.3f"|format(r.score) }}</span>
+          · <a href="{{ r.url }}" target="_blank" rel="noopener">Open listing</a>
+        </div>
+
+        {% if r.one_sentence_context %}
+          <p><strong>Context:</strong> {{ r.one_sentence_context }}</p>
+        {% endif %}
+
+        {% if r.key_points %}
+        <ul>
+          {% for p in r.key_points %}
+            <li>{{ p }}</li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+
+        {% if r.references and r.references|length %}
+          <div><strong>References / links mentioned:</strong></div>
+          <ul>
+            {% for href, text in r.references %}
+              <li><a href="{{ href }}" target="_blank" rel="noopener">{{ text }}</a></li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </div>
+
+      <div>
+        <dl class="kvs">
+          <dt>University</dt><dd>{{ r.university or "—" }}</dd>
+          <dt>Department / group</dt><dd>{{ r.department or "—" }}</dd>
+          <dt>Country</dt><dd>{{ r.country or "—" }}</dd>
+          <dt>Location</dt><dd>{{ r.location or "—" }}</dd>
+          <dt>Funding</dt><dd>{{ r.funding or "—" }}</dd>
+          <dt>Deadline</dt><dd>{{ r.deadline or "—" }}</dd>
+          <dt>Start date</dt><dd>{{ r.start_date or "—" }}</dd>
+          <dt>Stipend</dt><dd>{{ r.stipend or "—" }}</dd>
+          <dt>Eligibility</dt><dd style="white-space: pre-wrap">{{ r.eligibility or "—" }}</dd>
+          <dt>Apply / institution link</dt>
+          <dd>
+            {% if r.apply_url %}
+              <a href="{{ r.apply_url }}" target="_blank" rel="noopener">Apply / institution</a>
+            {% else %}
+              —
+            {% endif %}
+          </dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+
+  <div class="muted" style="margin-top:2rem">
+    Disclaimer: Automatically generated, may contain mistakes. Always verify on the original listing and official portal.
+  </div>
+</body>
+</html>
